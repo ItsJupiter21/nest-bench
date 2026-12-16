@@ -999,7 +999,7 @@ $("nestdxf").addEventListener("click", () => {
     const files = dxfFiles(fileSplit(), job, parts, data, best.layout, best.sheets, sheetNames, paths)
       .map((f) => ({ name: `${splitName(fileBase(), f.label)} ${plural(f.sheets, "sheet")}.dxf`, bytes: f.text }));
     downloadFiles(files, "application/dxf", `${fileBase()} ${plural(files.length, "DXF", "DXFs")}.zip`);
-    const what = paths ? `the cut paths of a ${shownMm(job.kerf!)} kerf` : "the parts' lines";
+    const what = paths ? `compensated for a ${shownMm(job.kerf!)} kerf` : "the parts' lines";
     const common = data.settings.commonLine ? ", shared cuts on COMMON" : "";
     $("nestsaid").textContent = `${files.length > 1 ? `${files.length} DXFs saved (a zip)` : "DXF saved"}, in mm, ${what}: outlines on CUT-OUTSIDE, holes on CUT-INSIDE (cut those first)${common}, the sheets' edges on SHEET.`;
   } catch (e) { $("nestsaid").textContent = (e as Error).message; }

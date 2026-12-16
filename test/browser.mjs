@@ -304,7 +304,7 @@ try {
   // its DXF: the kerf's cut paths and the shared cuts; or the parts' lines
   assert.equal(await ev(`document.getElementById("nestcutl").hidden`), false);
   await click("#nestdxf");
-  assert.match(await text("nestsaid"), /^DXF saved, in mm, the cut paths of a 0\.2 mm kerf: .*shared cuts on COMMON/);
+  assert.match(await text("nestsaid"), /^DXF saved, in mm, compensated for a 0\.2 mm kerf: .*shared cuts on COMMON/);
   await click("#nestcut");
   await click("#nestdxf");
   assert.match(await text("nestsaid"), /^DXF saved, in mm, the parts' lines: .*shared cuts on COMMON/);

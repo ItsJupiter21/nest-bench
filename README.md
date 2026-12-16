@@ -26,9 +26,9 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   with the parts of its material and thickness). The workholding library keeps clamps, screws and fixtures for good,
   for any material: no-go zones on every sheet, from a DXF or SVG (a shape on a layer named "sheet" sets the corner)
   or typed in; a job type can start its jobs with some.
-- **Kerf** (a sheet option, for cutting): the cut's width. The DXF then draws the cut paths: each outline half the
+- **Kerf** (a sheet option, for cutting): the cut's width. With "Compensate for kerf" (by the DXF button, on by default) each outline is half the
   kerf outside its part and each hole half the kerf inside it, outside corners rounded, so a laser's parts come out
-  true (untick "Cut paths" by the DXF button for the parts' own lines, for CAM that offsets the tool itself). 0: the
+  true. Untick it for the parts' own lines, for CAM that compensates itself. 0: the
   lines as drawn.
 - **Common-line cutting** (a sheet option, for cutting): straight edges of two parts are lined up a kerf apart so one
   cut does both. The DXF draws each shared cut once, on its own layer (`COMMON`), and leaves it out of the parts'

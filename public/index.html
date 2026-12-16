@@ -62,7 +62,7 @@
         <label>Height, mm <input id="sh" type="number" min="1" step="any"></label>
         <label>Margin, mm <input id="sm" type="number" min="0" step="any"></label>
         <label>Part gap, mm <input id="sd" type="number" min="0" step="any"></label>
-        <label id="skerfl" title="The cut's width. The DXF then draws the cut paths (outlines half of it out, holes half of it in), so a laser's parts come out true. 0: the lines as drawn, for CAM that offsets the tool itself">Kerf, mm <input id="skerf" type="number" min="0" step="any" placeholder="0"></label>
+        <label id="skerfl" title="The cut's width. With "Compensate for kerf" by the DXF button, outlines go half of it out and holes half of it in, so a laser's parts come out true. 0: the lines as drawn">Kerf, mm <input id="skerf" type="number" min="0" step="any" placeholder="0"></label>
         <label>Grain <select id="sg" title="Parts then lie with their drawn width along the grain, unless a part says otherwise"><option value="">none</option><option value="width">along the width</option><option value="height">along the height</option></select></label>
         <label>Sheets at most <input id="smax" type="number" min="1" step="1" placeholder="no limit"></label>
         <label class="check"><input id="sholes" type="checkbox"> Parts in holes</label>
@@ -136,7 +136,7 @@
             <label class="small" title="How the DXF and the STEP are cut into files (several come in one zip)">Files <select id="nestfiles"><option value="job">One per job</option><option value="group">One per group</option><option value="sheet">One per sheet</option></select></label>
             <button type="button" class="button" id="nest3mf" hidden>3MF plates</button>
             <button type="button" class="button" id="nestdxf">DXF</button>
-            <label class="check small" id="nestcutl" hidden title="The kerf's cut paths, so a laser's parts come out true. Off: the parts' own lines, for CAM that offsets the tool itself"><input type="checkbox" id="nestcut" checked> Cut paths</label>
+            <label class="check small" id="nestcutl" hidden title="Outlines half the kerf out and holes half the kerf in, so a laser's parts come out true. Off: the parts' own lines, for CAM that compensates itself"><input type="checkbox" id="nestcut" checked> Compensate for kerf</label>
             <button type="button" class="button" id="neststep" hidden>STEP</button>
             <label class="check small" id="neststockl" hidden title="Each sheet as a solid the parts are in, for CAM"><input type="checkbox" id="neststock" checked> Stock</label>
             <button type="button" class="linkish" id="nestjson">Job JSON</button>
