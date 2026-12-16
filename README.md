@@ -37,6 +37,9 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   the plates on their sheets), 3MF plates (back into the 3MF it came from), the job JSON and the layout JSON.
 - **Saved jobs:** kept in the browser (IndexedDB), with a backup file of all jobs (a zip) to download and open again.
   Browsers may clear their storage, so keep a backup.
+- **Team defaults:** one file (JSON) with the Sheet tab's setup to share with a team: the job types (sheet size,
+  margin, part gap, kerf, common line, grain, ... and each type's workholding), the sheet library and the workholding.
+  No jobs. In Saved jobs: "Download team defaults" and "Open team defaults…" (what has the same name is replaced).
 
 ## The code
 
@@ -65,7 +68,7 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
 npm install
 npm test               # the importers, the job, the used area, STEP in and out, in Node
 npm run test:browser   # the page in headless Chromium: import, nest, save as cut, a job on the offcut
-npm run test:firefox   # the page in headless Firefox: a 3MF, New, saved jobs, a backup out and in, a STEP
+npm run test:firefox   # the page in headless Firefox: a 3MF, New, saved jobs, a backup and team defaults out and in, a STEP
 npm run test:step      # a STEP in headless Chromium: read, nested, written back as STEP
 npm run typecheck
 npm run serve          # http://localhost:8417/, rebuilt on every change

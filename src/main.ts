@@ -20,7 +20,8 @@ const ROLE: Record<string, string> = { outline: ", outlines", hole: ", holes", s
 import { type Job, type JobPart, type PartEdit, type Source, type Turn, drawingOf, forget, fromBase64, importOf, jobParts, newJob, ownThickness, settingsFrom, sourceFrom, STEP_READER, stocksOf, toExport } from "./job.ts";
 import { type PrintPart, bedOf, write3mf } from "./export/threemf.ts";
 import { usedArea } from "./offcut.ts";
-import { type StockSheet, storeEvents, backup, deleteHolding, deleteJob, deleteSheet, keepStorage, listHoldings, listJobs, listSheets, loadJob, restoreBackup, saveHolding, saveJob, saveSheet } from "./store.ts";
+import { type StockSheet, storeEvents, backup, deleteHolding, deleteJob, deleteSheet, keepStorage, listHoldings, listJobs, listSheets, loadJob, openTeamDefaults, restoreBackup, saveHolding, saveJob, saveSheet, teamDefaults } from "./store.ts";
+import { readTeamFile } from "./backup.ts";
 import { DEMOS, type Demo } from "./demos.ts";
 import { type Holding, type HoldItem, circleItem, itemsFromDrawing, jobHolding, rectItem } from "./holding.ts";
 
@@ -1528,6 +1529,12 @@ $("jobbackup").addEventListener("click", async () => {
   catch (e) { $("jobsnote").textContent = `Could not make the backup: ${(e as Error).message}`; }
 });
 $("jobrestore").addEventListener("click", () => $("backupfile").click());
+// Team defaults: the Sheet tab's job types (with their sheet options), sheet library and workholding, no jobs
+$("teamsave").addEventListener("click", async () => {
+  try { downloadBytes("nest-bench team defaults.json", await teamDefaults(), "application/json"); }
+  catch (e) { $("jobsnote").textContent = `Could not make the team defaults: ${(e as Error).message}`; }
+});
+$("teamopen").addEventListener("click", () => $("backupfile").click());
 
 // The beta copies the main site's data (bridge.ts on the main site; `?copyfrom=<origin>` names another, for tests).
 const MAIN_SITE = new URLSearchParams(location.search).get("copyfrom") || "https://nest.spunwave.com";
@@ -1563,7 +1570,17 @@ $<HTMLInputElement>("backupfile").addEventListener("change", async (e) => {
   const f = input.files?.[0];
   input.value = "";
   if (!f) return;
-  try { await restore(new Uint8Array(await f.arrayBuffer())); } catch (err) { $("jobsnote").textContent = (err as Error).message; }
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const team = readTeamFile(bytes);
+    if (!team) { await restore(bytes); return; }
+    if (!confirm("Open these team defaults? Job types, library sheets and workholding with the same name here are replaced by the file's; jobs stay as they are.")) return;
+    const n = await openTeamDefaults(team);
+    await renderJobs();
+    renderSheet();
+    void renderLibrary(); void renderHoldings();
+    $("jobsnote").textContent = `${plural(n.types, "job type")}, ${plural(n.sheets, "library sheet")} and ${plural(n.holdings, "workholding")} opened from the team defaults.`;
+  } catch (err) { $("jobsnote").textContent = (err as Error).message; }
 });
 
 // ---------------------------------------------------------------- Onshape: Nest's External tab

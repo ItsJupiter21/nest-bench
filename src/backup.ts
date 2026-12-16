@@ -54,3 +54,29 @@ export function readBackupFile(bytes: Uint8Array): { jobs: Job[]; sheets: StockS
     files,
   };
 }
+
+// ---------------------------------------------------------------- team defaults
+
+// One file to share a team's setup: everything the Sheet tab keeps for good (the job types with their sheet, margin,
+// gap, kerf, common line, ... and their workholding and library choice; the sheet library; the workholding). No jobs.
+// Plain JSON, so it can be read and kept in a repo.
+export const TEAM = "nest-bench team defaults 1";
+
+export interface TeamDefaults { types: JobType[]; sheets: StockSheet[]; holdings: Holding[] }
+
+export function writeTeamFile(t: TeamDefaults): Uint8Array {
+  return strToU8(JSON.stringify({ format: TEAM, saved: new Date().toISOString(), ...t }, null, 1));
+}
+
+/** A team defaults file's contents; null when the file is something else (a backup); throws a sentence when broken. */
+export function readTeamFile(bytes: Uint8Array): TeamDefaults | null {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return null;
+  let d: { format?: string; types?: JobType[]; sheets?: StockSheet[]; holdings?: Holding[] };
+  try { d = JSON.parse(strFromU8(bytes)); } catch { return null; }
+  if (!d || d.format !== TEAM) return null;
+  return {
+    types: (Array.isArray(d.types) ? d.types : []).filter(validType),
+    sheets: (Array.isArray(d.sheets) ? d.sheets : []).filter((s) => s && typeof s.id === "string" && Array.isArray(s.keepOut)),
+    holdings: (Array.isArray(d.holdings) ? d.holdings : []).filter((h) => h && typeof h.id === "string" && Array.isArray(h.items)),
+  };
+}
