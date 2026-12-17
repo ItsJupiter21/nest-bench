@@ -93,7 +93,7 @@ export const DEMOS: Demo[] = [
     id: "arm", title: "Arm plates (Nest export)", job: "Arm plates (demo)", files: ["arm-plates.json"],
     type: router1000,
     tips: [
-      "One arm of team 4303's 2024 CADathon robot: 19 plates of 6.35 mm, as the Nest feature in Onshape exports them. An export carries its sheet: opened into an empty job, it sets the Sheet tab (1000 × 600 mm, 10 mm from the edge and between parts).",
+      "Arm plates of team 4303's 2024 CADathon robot: 19 of them, 6.35 mm, as the Nest feature in Onshape exports them. An export carries its sheet: opened into an empty job, it sets the Sheet tab (1000 × 600 mm, 10 mm from the edge and between parts).",
       "12 plates have a top side (the export says so) and stay that side up; the other 7 may be turned over.",
       "Press Nest. In Onshape, the Nest feature's Link opens its parts here the same way, and Copy layout for Onshape takes the layout back.",
     ],
