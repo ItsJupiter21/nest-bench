@@ -1523,6 +1523,7 @@ async function loadDemo(d: Demo) {
       return new File([await r.blob()], f);
     }));
     await addFiles(files);
+    if (d.watch) $<HTMLDetailsElement>("nestlive").open = true;
   } catch (e) { $("importproblem").hidden = false; $("importproblem").textContent = (e as Error).message; }
 }
 

@@ -16,6 +16,8 @@ export interface Demo {
   leftovers?: StockSheet[];
   /** What to look at, in order. */
   tips: string[];
+  /** Open Watch it work. */
+  watch?: boolean;
 }
 
 /** Inches in mm, rounded (24 × 25.4 is 609.5999… in floating point). */
@@ -43,6 +45,16 @@ const laser: JobType = {
 const printer: JobType = {
   id: "demo-printer", name: "3D printer 256 mm (demo)", prints: true, library: false,
   defaults: { sheet: { width: 256, height: 256, margin: 1 }, distance: 5, partsInHoles: true },
+};
+
+/** The original site's demos are Nest exports: each carries its sheet, which sets the job's (types for them all the same). */
+const router1000: JobType = {
+  id: "demo-router-1000", name: "CNC router 1000 × 600 mm (demo)", prints: false, library: true,
+  defaults: { sheet: { width: 1000, height: 600, margin: 10 }, distance: 10, partsInHoles: true, grain: "width" },
+};
+const laserBed: JobType = {
+  id: "demo-laser-bed", name: "Laser 3 × 1.5 m (demo)", prints: false, library: true,
+  defaults: { sheet: { width: 3000, height: 1500, margin: 10 }, distance: 2, partsInHoles: true, grain: "width" },
 };
 
 export const DEMOS: Demo[] = [
@@ -75,6 +87,41 @@ export const DEMOS: Demo[] = [
       "A 3MF from a slicer: its bed is the sheet (its corner a no-go zone, as the slicer says), its filaments are the parts' materials, and each filament is nested on plates of its own.",
       "The same object placed several times is one part with copies. Prints are never turned over; set copies and rotation per part.",
       "Press Nest, then Download → 3MF plates: the nested plates go back into the project, ready to slice.",
+    ],
+  },
+  {
+    id: "arm", title: "Arm plates (Nest export)", job: "Arm plates (demo)", files: ["arm-plates.json"],
+    type: router1000,
+    tips: [
+      "One arm of team 4303's 2024 CADathon robot: 19 plates of 6.35 mm, as the Nest feature in Onshape exports them. An export carries its sheet: opened into an empty job, it sets the Sheet tab (1000 × 600 mm, 10 mm from the edge and between parts).",
+      "12 plates have a top side (the export says so) and stay that side up; the other 7 may be turned over.",
+      "Press Nest. In Onshape, the Nest feature's Link opens its parts here the same way, and Copy layout for Onshape takes the layout back.",
+    ],
+  },
+  {
+    id: "plates171", title: "171 robot plates", job: "171 robot plates (demo)", files: ["robot-plates.json"],
+    type: router1000,
+    tips: [
+      "171 plates from FRC teams' public CAD, in six thicknesses: each thickness is a group, nested on sheets of its own.",
+      "The first sheet is already partly cut: the export's no-go zone.",
+      "Press Nest: a big job, it takes a while. Watch it work shows each pass.",
+    ],
+  },
+  {
+    id: "laserbed", title: "Laser bed: 342 parts", job: "Laser bed (demo)", files: ["laser-bed.json"],
+    type: laserBed,
+    tips: [
+      "The same 171 plates, two of each, on a 3 × 1.5 m laser bed, 2 mm apart.",
+      "Press Nest: the biggest demo, it takes a while. Watch it work shows each pass.",
+    ],
+  },
+  {
+    id: "texas", title: "Rhode Islands in Texas", job: "Rhode Islands in Texas (demo)", files: ["rhode-islands-in-texas.json"],
+    type: laserBed, watch: true,
+    tips: [
+      "How many Rhode Islands (the mainland) fit in Texas? One sheet, everything outside Texas a no-go zone, 1 mm = 1 km. 272 of them have Texas's area.",
+      "Outlines: US Census Bureau cartographic boundaries (1:500,000, 2023), drawn equal-area.",
+      "Watch it work is open: press Nest and see it fill.",
     ],
   },
 ];

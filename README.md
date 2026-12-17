@@ -17,7 +17,8 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   thickness is its own.
 - **Demos:** on an empty job, "Or try a demo": a CNC job of FRC team 6995's robot plates (one Onshape STEP) on a
   24 × 12 in router with toe clamps and a part-used aluminium sheet; plywood parts on a laser with grain (DXF and SVG);
-  a slicer project with two filaments (3MF). Each adds its machine (a job type), workholding and sheets, marked
+  a slicer project with two filaments (3MF); and the original site's, as Nest exports: an FRC arm's plates, 171 robot
+  plates (the first sheet partly cut), the same twice on a 3 × 1.5 m laser bed, and Rhode Islands in Texas. Each adds its machine (a job type), workholding and sheets, marked
   "(demo)", and shows notes on what to look at. Files in `public/demos/` (`test/make-demo-3mf.mjs` makes the 3MF).
 - **Job types:** Laser cut, CNC, Printed, and your own. Each keeps the defaults for what the files don't say (sheet,
   margin, gap...). A job's type is guessed from its first file; a slicer 3MF's bed sets the sheet.
