@@ -8,5 +8,4 @@
 - The beta is kept out of search engines.
 - **Rollback:** revert the commit and push. Or, on the server, `nest-pull rollback main` (or `beta`) serves the build
   before it until the next push; `nest-pull list` shows the last five builds.
-- `.github/workflows/pages.yml` still publishes `main` on GitHub Pages too (https://itsjupiter21.github.io/nest-bench/).
 
