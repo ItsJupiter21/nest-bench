@@ -6,7 +6,7 @@ import type { Zone } from "nest-pack";
 import type { Job, Source } from "./job.ts";
 import type { Holding } from "./holding.ts";
 import { fromBase64, toBase64 } from "./job.ts";
-import { type FileData, BACKUP, readBackupFile, writeBackupFile } from "./backup.ts";
+import { type FileData, type TeamDefaults, BACKUP, readBackupFile, writeBackupFile, writeTeamFile } from "./backup.ts";
 import { loadTypes, mergeTypes, pageSettings, setPageSettings } from "./defaults.ts";
 
 const DB = "nest-bench", JOBS = "jobs", SHEETS = "sheets", FILES = "files", HOLDINGS = "holdings";
@@ -195,6 +195,19 @@ export async function restoreBackup(bytes: Uint8Array): Promise<{ jobs: number; 
   for (const h of b.holdings) await saveHolding(h);
   setPageSettings(b.settings);
   return { jobs: b.jobs.length, sheets: b.sheets.length, holdings: b.holdings.length, types: mergeTypes(b.types) };
+}
+
+/** The team defaults file: the job types, library sheets and workholding of this browser. */
+export async function teamDefaults(): Promise<Uint8Array> {
+  return writeTeamFile({ types: loadTypes(), sheets: await listSheets(), holdings: await listHoldings() });
+}
+
+/** Opens a team defaults file into this browser: each job type, library sheet and workholding replaces the one with
+ * its id, or is added; jobs are left alone. How many of each. */
+export async function openTeamDefaults(t: TeamDefaults): Promise<{ types: number; sheets: number; holdings: number }> {
+  for (const s of t.sheets) await saveSheet(s);
+  for (const h of t.holdings) await saveHolding(h);
+  return { types: mergeTypes(t.types), sheets: t.sheets.length, holdings: t.holdings.length };
 }
 
 export { BACKUP };

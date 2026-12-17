@@ -304,7 +304,7 @@ try {
   // its DXF: the kerf's cut paths and the shared cuts; or the parts' lines
   assert.equal(await ev(`document.getElementById("nestcutl").hidden`), false);
   await click("#nestdxf");
-  assert.match(await text("nestsaid"), /^DXF saved, in mm, the cut paths of a 0\.2 mm kerf: .*shared cuts on COMMON/);
+  assert.match(await text("nestsaid"), /^DXF saved, in mm, compensated for a 0\.2 mm kerf: .*shared cuts on COMMON/);
   await click("#nestcut");
   await click("#nestdxf");
   assert.match(await text("nestsaid"), /^DXF saved, in mm, the parts' lines: .*shared cuts on COMMON/);
@@ -318,6 +318,22 @@ try {
   assert.equal(await ev(`document.getElementById("skerfl").hidden`), true);
   await click("#demohide");
   assert.equal(await ev(`document.getElementById("demotips").hidden`), true);
+  // the original site's demos: Nest exports, their sheets from the file
+  for (const [k, sum, type, sheet] of [
+    [3, "19 parts, 19 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600"],
+    [4, "171 parts, 171 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600"],
+    [5, "171 parts, 342 copies to nest.", "Laser 3 × 1.5 m (demo)", "3000×1500"],
+    [6, "1 part, 272 copies to nest.", "Laser 3 × 1.5 m (demo)", "1245.952×1185.68"],
+  ]) {
+    await click("#jobnew");
+    await sleep(300);
+    const d = await demo(k);
+    log(`demo ${k}: ${d.sum} ${d.type}, ${d.groups} groups`);
+    assert.deepEqual([d.sum, d.type], [sum, type]);
+    assert.equal(await ev(`document.getElementById("sw").value + "×" + document.getElementById("sh").value`), sheet);
+    assert.equal(await ev(`document.getElementById("nestlive").open`), k === 6, "Watch it work: open for Texas only");
+    await ev(`document.getElementById("nestlive").open = false`);
+  }
   // Onshape: Nest's External tab's Link opens a job of its export, nested at once; the layout goes back to paste
   const onshape = { format: "nest-layout 4", units: "mm", settings: { sheet: { width: 400, height: 300, margin: 5 }, distance: 4, partsInHoles: false },
     parts: [{ id: "Plate, Alu, Bracket", copies: 3, w: 80, h: 50, up: "any", check: "b1", outline: [0, 0, 0, 80, 0, 0, 80, 50, 0, 0, 50, 0], holes: [[20, 25, 1, 40, 25, 1]] },

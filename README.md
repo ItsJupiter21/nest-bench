@@ -17,7 +17,8 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   thickness is its own.
 - **Demos:** on an empty job, "Or try a demo": a CNC job of FRC team 6995's robot plates (one Onshape STEP) on a
   24 × 12 in router with toe clamps and a part-used aluminium sheet; plywood parts on a laser with grain (DXF and SVG);
-  a slicer project with two filaments (3MF). Each adds its machine (a job type), workholding and sheets, marked
+  a slicer project with two filaments (3MF); and the original site's, as Nest exports: an FRC arm's plates, 171 robot
+  plates (the first sheet partly cut), the same twice on a 3 × 1.5 m laser bed, and Rhode Islands in Texas. Each adds its machine (a job type), workholding and sheets, marked
   "(demo)", and shows notes on what to look at. Files in `public/demos/` (`test/make-demo-3mf.mjs` makes the 3MF).
 - **Job types:** Laser cut, CNC, Printed, and your own. Each keeps the defaults for what the files don't say (sheet,
   margin, gap...). A job's type is guessed from its first file; a slicer 3MF's bed sets the sheet.
@@ -26,9 +27,9 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   with the parts of its material and thickness). The workholding library keeps clamps, screws and fixtures for good,
   for any material: no-go zones on every sheet, from a DXF or SVG (a shape on a layer named "sheet" sets the corner)
   or typed in; a job type can start its jobs with some.
-- **Kerf** (a sheet option, for cutting): the cut's width. The DXF then draws the cut paths: each outline half the
+- **Kerf** (a sheet option, for cutting): the cut's width. With "Compensate for kerf" (by the DXF button, on by default) each outline is half the
   kerf outside its part and each hole half the kerf inside it, outside corners rounded, so a laser's parts come out
-  true (untick "Cut paths" by the DXF button for the parts' own lines, for CAM that offsets the tool itself). 0: the
+  true. Untick it for the parts' own lines, for CAM that compensates itself. 0: the
   lines as drawn.
 - **Common-line cutting** (a sheet option, for cutting): straight edges of two parts are lined up a kerf apart so one
   cut does both. The DXF draws each shared cut once, on its own layer (`COMMON`), and leaves it out of the parts'
@@ -37,6 +38,9 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
   the plates on their sheets), 3MF plates (back into the 3MF it came from), the job JSON and the layout JSON.
 - **Saved jobs:** kept in the browser (IndexedDB), with a backup file of all jobs (a zip) to download and open again.
   Browsers may clear their storage, so keep a backup.
+- **Team defaults:** one file (JSON) with the Sheet tab's setup to share with a team: the job types (sheet size,
+  margin, part gap, kerf, common line, grain, ... and each type's workholding), the sheet library and the workholding.
+  No jobs. In Saved jobs: "Download team defaults" and "Open team defaults…" (what has the same name is replaced).
 
 ## The code
 
@@ -65,7 +69,7 @@ On the web: https://nest.spunwave.com, built from `main` (the beta, built from `
 npm install
 npm test               # the importers, the job, the used area, STEP in and out, in Node
 npm run test:browser   # the page in headless Chromium: import, nest, save as cut, a job on the offcut
-npm run test:firefox   # the page in headless Firefox: a 3MF, New, saved jobs, a backup out and in, a STEP
+npm run test:firefox   # the page in headless Firefox: a 3MF, New, saved jobs, a backup and team defaults out and in, a STEP
 npm run test:step      # a STEP in headless Chromium: read, nested, written back as STEP
 npm run typecheck
 npm run serve          # http://localhost:8417/, rebuilt on every change

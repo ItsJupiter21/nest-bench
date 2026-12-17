@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { strToU8 } from "fflate";
-import { BACKUP, readBackupFile, writeBackupFile } from "../src/backup.ts";
+import { BACKUP, TEAM, readBackupFile, readTeamFile, writeBackupFile, writeTeamFile } from "../src/backup.ts";
 import { jobParts, newJob, sourceFrom } from "../src/job.ts";
 import { project } from "./helpers.ts";
 
@@ -50,3 +50,19 @@ test("backup: the job types, workholding and the page's choices go with the jobs
   const old = readBackupFile(writeBackupFile([], [], new Map()));
   assert.deepEqual([old.types, old.settings], [[], {}]);
 });
+
+test("team defaults: job types, library sheets and workholding, no jobs; a backup is no team file", () => {
+  const types = [{ id: "pc", name: "CNC, PC sheet", prints: false, defaults: { sheet: { width: 800, height: 600, margin: 5 }, distance: 6, partsInHoles: true, commonLine: true, kerf: 3.2 }, holdings: ["h1"] }];
+  const sheets = [{ id: "s1", name: "Alu offcut", width: 600, height: 400, margin: 5, keepOut: [], used: 0.3, jobs: [], updated: 1 }];
+  const holdings = [{ id: "h1", name: "Clamps", items: [], updated: 1 }];
+  const bytes = writeTeamFile({ types, sheets, holdings } as never);
+  const back = readTeamFile(bytes)!;
+  assert.deepEqual(back, { types, sheets, holdings });
+  assert.equal((JSON.parse(new TextDecoder().decode(bytes)) as { jobs?: unknown }).jobs, undefined);
+  assert.equal(readTeamFile(writeBackupFile([], [], new Map())), null);
+  assert.equal(readTeamFile(new TextEncoder().encode('{"format":"nest-bench backup 2","jobs":[]}')), null);
+  // a broken type is left out
+  const bad = new TextEncoder().encode(JSON.stringify({ format: TEAM, types: [{ id: "x", name: "x", defaults: { sheet: { width: -1 } } }], sheets: [], holdings: [] }));
+  assert.deepEqual(readTeamFile(bad)!.types, []);
+});
+

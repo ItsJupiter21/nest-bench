@@ -63,6 +63,17 @@ try {
   await sleep(3000);
   assert.match(await ev(`document.getElementById("jobsnote").textContent`), /^1 job, 0 library sheets, 0 workholdings and \d+ job types? opened from the backup\.$/);
   assert.ok(await ev(`JSON.parse(localStorage.getItem("nest-bench job types")).some((t) => t.id === "pc" && t.defaults.sheet.width === 800)`), "the job type came back");
+  // team defaults: the job types (and libraries) in one JSON, no jobs; opened, they come back and the jobs stay
+  await ev(`document.getElementById("teamsave").click()`); await sleep(1500);
+  const team = readdirSync(downloads).find((n) => n === "nest-bench team defaults.json");
+  assert.ok(team, "the team defaults were downloaded");
+  await ev(`localStorage.removeItem("nest-bench job types"); window.confirm = () => true`);
+  const t2 = await send("script.evaluate", { expression: `document.getElementById("backupfile")`, target: { context: ctx }, awaitPromise: false, resultOwnership: "root" });
+  await send("input.setFiles", { context: ctx, element: { sharedId: t2.result.result.sharedId }, files: [join(downloads, team)] });
+  await sleep(2000);
+  assert.match(await ev(`document.getElementById("jobsnote").textContent`), /^\d+ job types?, 0 library sheets and 0 workholdings opened from the team defaults\.$/);
+  assert.ok(await ev(`JSON.parse(localStorage.getItem("nest-bench job types")).some((t) => t.id === "pc" && t.defaults.sheet.width === 800)`), "the job type came back from the team defaults");
+  assert.equal(await ev(`document.querySelectorAll("#joblist li").length`), 1, "the jobs stay as they were");
   await ev(`document.getElementById("jobs").close(); document.getElementById("newjob").click()`); await sleep(1500);
   const step = join(profile, "plates.step");
   await writeStepFixture(step);
