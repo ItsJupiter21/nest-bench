@@ -1,93 +1,132 @@
 # nest-bench
 
-Make nesting jobs in the browser: import parts from DXF, SVG, STEP and 3D-print meshes (STL, OBJ, 3MF), set up the
-sheets, nest them with [nest-pack](https://github.com/ItsJupiter21/nest-pack), and take the result back out. Everything
-stays in your browser.
+Nest parts on sheets, in the browser. Open DXF, SVG, STEP, STL, OBJ or 3MF files, set up the sheet, nest them with
+[nest-pack](https://github.com/ItsJupiter21/nest-pack), and download the result as DXF, STEP, 3MF or JSON.
 
-On the web: https://nest.spunwave.com, built from `main` (the beta, built from `beta`: https://beta.nest.spunwave.com).
+- **The site:** https://nest.spunwave.com (built from `main`)
+- **The beta:** https://beta.nest.spunwave.com (built from `beta`)
 
-## What the page does
+Your files and jobs never leave your browser. The site only counts visits anonymously
+([Privacy](https://spunwave.com/privacy/)).
 
-- **Parts:** drop or open files (a zip of them too). Each file gets a review: its preview, layers, units, joins and
-  repairs (a STEP: its bodies). The same part drawn several times counts as copies of one part. In the part list: copies,
-  which face up and whether it may be turned over, its rotation, or leave it out; parts too big for the sheet are
-  marked red. Parts are grouped by material and thickness: each group's heading sets them for all its parts, and a
-  part's own Material field moves it to another group. A part's material is the file's (a 3MF's filament), else what
-  its name says ("Plate, Alu, Gearbox": Aluminium; STEP files from Onshape carry no material); a STEP plate's
-  thickness is its own.
-- **Demos:** on an empty job, "Or try a demo": a CNC job of FRC team 6995's robot plates (one Onshape STEP) on a
-  24 × 12 in router with toe clamps and a part-used aluminium sheet; plywood parts on a laser with grain (DXF and SVG);
-  a slicer project with two filaments (3MF); and the original site's, as Nest exports: an FRC arm's plates, 171 robot
-  plates (the first sheet partly cut), the same twice on a 3 × 1.5 m laser bed, and Rhode Islands in Texas. Each adds its machine (a job type), workholding and sheets, marked
-  "(demo)", and shows notes on what to look at. Each has an address: `#cnc`, `#laser`, `#print`, `#arm`,
-  `#plates171`, `#laserbed`, `#texas` (and the original site's `#demo`, `#plates160`, `#6995`). Files in `public/demos/` (`test/make-demo-3mf.mjs` makes the 3MF).
-- **Job types:** Laser cut, CNC, Printed, and your own. Each keeps the defaults for what the files don't say (sheet,
-  margin, gap...). A job's type is guessed from its first file; a slicer 3MF's bed sets the sheet.
-- **Sheet:** size, margin, gap, parts in holes, and each material and thickness on its own sheets (a 3MF's filaments,
-  a STEP's plate thicknesses). The sheet library keeps sheets saved "as cut", and a job can start on any of them (each
-  with the parts of its material and thickness). The workholding library keeps clamps, screws and fixtures for good,
-  for any material: no-go zones on every sheet, from a DXF or SVG (a shape on a layer named "sheet" sets the corner)
-  or typed in; a job type can start its jobs with some.
-- **Kerf** (a sheet option, for cutting): the cut's width. With "Compensate for kerf" (by the DXF button, on by default) each outline is half the
-  kerf outside its part and each hole half the kerf inside it, outside corners rounded, so a laser's parts come out
-  true. Untick it for the parts' own lines, for CAM that compensates itself. 0: the
-  lines as drawn.
-- **Common-line cutting** (a sheet option, for cutting): straight edges of two parts are lined up a kerf apart so one
-  cut does both. The DXF draws each shared cut once, on its own layer (`COMMON`), and leaves it out of the parts'
-  outlines.
-- **Layout:** Nest runs until you press Stop, trying better layouts as it goes. Out of it: DXF, STEP (an assembly of
-  the plates on their sheets), 3MF plates (back into the 3MF it came from), the job JSON and the layout JSON.
-- **Saved jobs:** kept in the browser (IndexedDB), with a backup file of all jobs (a zip) to download and open again.
-  Browsers may clear their storage, so keep a backup.
-- **Team defaults:** one file (JSON) with the Sheet tab's setup to share with a team: the job types (sheet size,
-  margin, part gap, kerf, common line, grain, ... and each type's workholding), the sheet library and the workholding.
-  No jobs. In Saved jobs: "Download team defaults" and "Open team defaults…" (what has the same name is replaced).
+## Using it
+
+### Parts
+
+- Drop or open files, or a zip of them. Units come from the file: DXF `$INSUNITS`, SVG sizes, 3MF units. When a file
+  doesn't say, its review asks. STL and OBJ are read as mm.
+- Each file gets a review: a preview, its layers, units, joins and repairs (for a STEP, its bodies).
+- The same part drawn several times becomes one part with copies.
+- In the part list, per part: copies, which side faces up and whether it may be turned over, its rotation ("any way",
+  "with the grain" or "as drawn"), or leave it out. Parts too big for the sheet are marked red.
+- **Groups:** parts are grouped by material and thickness, and each group is nested on sheets of its own. A group's
+  heading sets its parts' material and thickness; a part's own Material field moves it to another group.
+- **Material:** the file's (a 3MF's filament), else guessed from the part's name ("Plate, Alu, Gearbox" is
+  Aluminium). STEP files from Onshape carry no material. A STEP plate's thickness is its own; a thickness can be
+  typed in mm or inches (`6.35`, `1/4"`, `0.25 in`).
+
+### Sheet
+
+- **Job types:** Laser cut, CNC, Printed, and your own. Each keeps the sheet setup for its jobs: size, margin, part
+  gap, grain, kerf and so on. A job's type is guessed from its first file; a slicer 3MF's bed sets the sheet.
+- **Sheet options:** size, margin, gap (all in mm), parts in holes, the grain's direction, and whether each material
+  and thickness gets its own sheets.
+- **Sheet library:** sheets saved "as cut" after a nest, with their used part as a no-go zone. A job can start on any
+  of them, each with the parts of its material and thickness.
+- **Workholding:** clamps, screws and fixtures, kept for any material: no-go zones on every sheet. Draw them in a DXF
+  or SVG (a shape on a layer named "sheet" sets the corner), or type them in. A job type can start its jobs with some.
+- **Kerf** (for cutting): the width of the cut. With "Compensate for kerf" ticked (by the DXF button), the DXF's
+  outlines are offset half the kerf outward and its holes half the kerf inward, so a laser's parts come out true.
+  Untick it when the CAM compensates itself. The box only shows when the kerf is above 0.
+- **Common-line cutting** (for cutting): two parts' straight edges are lined up a kerf apart so that one cut does
+  both. The DXF draws each shared cut once, on a layer of its own (`COMMON`).
+
+### Nesting and downloads
+
+- Nest runs until you press Stop, trying better layouts as it goes. "Watch it work" shows each try.
+- **Downloads:** DXF; STEP (the plates on their sheets, as an assembly); 3MF plates (back into the 3MF they came
+  from); the job JSON (a nest-layout export) and the layout JSON.
+
+### Onshape
+
+The Nest feature's Link in Onshape opens `https://nest.spunwave.com/#nest=<export>`. That makes a new job of its
+parts and nests it at once. "Copy layout for Onshape" then copies the layout to paste into Nest's External tab. The
+parts stay in the address's #hash, which browsers never send to a server, and the page clears it after reading.
+
+### Saving and sharing
+
+- **Saved jobs:** kept in the browser (IndexedDB). Browsers may clear their storage, so download a backup now and
+  then: one zip of all jobs, libraries and job types, to open again later.
+- **Team defaults:** one JSON file with the Sheet tab's setup, to share with a team: the job types, the sheet library
+  and the workholding, but no jobs. In Saved jobs: "Download team defaults" and "Open team defaults…". Opening it
+  replaces what has the same name.
+- **On the beta:** "Copy everything from nest.spunwave.com" copies the main site's jobs, libraries and job types into
+  the beta, inside the browser.
+
+### Demos
+
+On an empty job, under "Or try a demo", or by address. A demo adds its machine (a job type), workholding and library
+sheets, all marked "(demo)", and shows notes on what to look at.
+
+| Address | Demo | Files |
+|---|---|---|
+| `#cnc` | Team 6995's robot plates on a 24 × 12 in router, with toe clamps and a part-used aluminium sheet | STEP |
+| `#laser` | Plywood parts on a laser, with grain | DXF, SVG |
+| `#print` | A slicer project with two filaments | 3MF |
+| `#arm` | Arm plates of team 4303's 2024 CADathon robot (19) | Nest export |
+| `#plates171` | 171 plates from FRC teams' public CAD, the first sheet already partly cut | Nest export |
+| `#laserbed` | The same plates twice (342), on a 3 × 1.5 m laser bed | Nest export |
+| `#texas` | How many Rhode Islands fit in Texas | Nest export |
+
+The original site's addresses still work: `#demo` (the arm plates), `#plates160` and `#6995`. The files are in
+`public/demos/`; `test/make-demo-3mf.mjs` writes the 3MF.
 
 ## The code
 
-- `src/import/`: the importers.
-  - DXF (lines, arcs, circles, polylines with bulges, splines, ellipses, blocks) and SVG (paths, shapes, groups,
-    `<use>`, transforms) into nest-pack's `nest-layout 4` parts, exact: arcs stay arcs, Béziers become B-splines and
-    ellipses rational splines. Pieces are joined into loops (ends within 5 µm by default), loops into parts with holes.
-  - `mesh.ts`: STL, OBJ and 3MF (with Bambu Studio / OrcaSlicer plates). Each body is laid flat by Nest's rules
-    (largest flat face down, thickness, turned by its shape, outline from its bottom or top, holes only where they go
-    through, turned over only when it is the same either side up); outlines are polygons.
-  - `step/`: STEP. Each solid read as Onshape's Sheet layout reads it (Nest's rules over OpenCascade built to
-    WebAssembly, in a worker loaded only for a STEP), exact. See `docs/STEP.md`.
-- `src/export/threemf.ts`: a nest written back into its 3MF, a build plate per sheet. A nest as STEP is written by the
-  STEP worker.
-- `src/job.ts`: a job (its files, the choices in their review, changes to parts, the sheet) and the nest-layout export
-  made from it. `src/groups.ts`: each material and thickness nested on its own sheets. `src/defaults.ts`: job types.
-- `src/offcut.ts`: the sheet library. A sheet saved "as cut" keeps a rough outline of its used area (a staircase in
-  bands across the sheet, a 40th of its short side) as one no-go zone.
-- `src/store.ts`, `src/backup.ts`: saved jobs (each file kept once, by its SHA-256) and the backup zip.
-- The page: `public/index.html` and `src/main.ts`. `npm run build` bundles it with esbuild into `dist/`: nest-pack's
-  worker as an entry of its own (`createWorker`), its engine in a chunk only the worker loads, and the STEP worker with
-  its OpenCascade module (`public/occt/`, built by the scripts in `occt/`), loaded only for a STEP.
-- nest-pack is a dependency, pinned to a tag, used only through its stable API (its `API.md`).
+| Where | What |
+|---|---|
+| `src/import/` | The importers. DXF and SVG are read exactly: arcs stay arcs, Béziers become B-splines, ellipses rational splines. Pieces are joined into loops (ends within 5 µm by default), loops into parts with holes. |
+| `src/import/mesh.ts` | STL, OBJ and 3MF (with Bambu Studio and OrcaSlicer plates). Each body is laid flat by Nest's rules; outlines are polygons. |
+| `src/import/step/` | STEP, read as Onshape's Sheet layout reads it: Nest's rules over OpenCascade built to WebAssembly, in a worker loaded only for a STEP. See `docs/STEP.md`. |
+| `src/export/threemf.ts` | A nest written back into its 3MF, a build plate per sheet. (STEP out is written by the STEP worker.) |
+| `src/job.ts` | A job: its files, their review choices, edits to parts, the sheet; and the nest-layout export made from it. |
+| `src/groups.ts` | Each material and thickness nested on its own sheets. |
+| `src/defaults.ts` | Job types. |
+| `src/demos.ts` | The demos. |
+| `src/offcut.ts` | The sheet library: a sheet saved "as cut" keeps a rough outline of its used part (a staircase in bands a 40th of its short side) as one no-go zone. |
+| `src/store.ts`, `src/backup.ts` | Saved jobs (each file kept once, by its SHA-256), the backup zip and team defaults. |
+| `src/bridge.ts` | The main site's side of the beta's copy. |
+| `public/index.html`, `src/main.ts` | The page. |
+
+`npm run build` bundles the page with esbuild into `dist/`. nest-pack's worker is an entry of its own, its engine a
+chunk only that worker loads; the STEP worker and its OpenCascade module (`public/occt/`, built by the scripts in
+`occt/`) load only for a STEP. nest-pack is a dependency pinned to a tag, used only through its stable API (its
+`API.md`).
 
 ```
 npm install
-npm test               # the importers, the job, the used area, STEP in and out, in Node
-npm run test:browser   # the page in headless Chromium: import, nest, save as cut, a job on the offcut
-npm run test:firefox   # the page in headless Firefox: a 3MF, New, saved jobs, a backup and team defaults out and in, a STEP
-npm run test:step      # a STEP in headless Chromium: read, nested, written back as STEP
+npm test               # in Node: the importers, the job, the used part, STEP in and out
+npm run test:browser   # headless Chromium: import, nest, save as cut, the demos, Onshape's link; copy to the beta
+npm run test:firefox   # headless Firefox: a 3MF, saved jobs, a backup and team defaults out and in, a STEP
+npm run test:step      # headless Chromium: a STEP read, nested and written back
 npm run typecheck
 npm run serve          # http://localhost:8417/, rebuilt on every change
 npm run build          # dist/: the site (see Deploys)
 ```
 
-Licences: nest-bench is MIT. What it bundles (nest-pack and its engine, OpenCascade under the LGPL 2.1 with its
-exception, and the rest) is listed in the THIRD-PARTY.md the build writes into `dist/`.
-
 ## Deploys
 
-- `main` is the site, https://nest.spunwave.com. `beta` is a second copy to try changes on before they go to `main`,
-  https://beta.nest.spunwave.com (kept out of search engines).
-- A push to `main` or `beta` deploys it: `.github/workflows/deploy.yml` runs the typecheck and tests, builds `dist/` and
-  pushes it as the one-commit branch `site-main` or `site-beta` (not to be pushed by hand). The spunwave server checks
-  those branches every minute and switches to a new build at once, so a push is live within about two minutes. A build
-  whose tests fail is not published. `/SOURCE_COMMIT` on each site gives the commit it was built from.
-- Rollback: revert the commit and push, or on the server `nest-pull rollback main` (or `beta`), which serves the build
-  before it until the next push. `nest-pull list` shows the last five builds.
-- `.github/workflows/pages.yml` also still publishes `main` on GitHub Pages (https://itsjupiter21.github.io/nest-bench/).
+- A push to `main` or `beta` deploys it. `.github/workflows/deploy.yml` runs the typecheck and tests, builds `dist/`,
+  and pushes it as the one-commit branch `site-main` or `site-beta` (never push those by hand). A build whose tests
+  fail is not published.
+- The spunwave server checks those branches every minute and switches to a new build at once, so a push is live
+  within about two minutes. `/SOURCE_COMMIT` on each site gives the commit it was built from.
+- The beta is kept out of search engines.
+- **Rollback:** revert the commit and push. Or, on the server, `nest-pull rollback main` (or `beta`) serves the build
+  before it until the next push; `nest-pull list` shows the last five builds.
+- `.github/workflows/pages.yml` still publishes `main` on GitHub Pages too (https://itsjupiter21.github.io/nest-bench/).
+
+## Licences
+
+nest-bench is MIT. What it bundles (nest-pack and its engine, OpenCascade under the LGPL 2.1 with its exception, and
+the rest) is listed in the `THIRD-PARTY.md` that the build writes into `dist/`.
