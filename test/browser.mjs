@@ -331,6 +331,7 @@ try {
     log(`demo ${k}: ${d.sum} ${d.type}, ${d.groups} groups`);
     assert.deepEqual([d.sum, d.type], [sum, type]);
     assert.equal(d.groups, groups);
+    assert.equal(await ev(`[...document.querySelectorAll("#partrows select")].filter((s) => s.value === "grain").length`), 0, "an export's parts keep their own angles");
     assert.equal(await ev(`document.getElementById("sw").value + "×" + document.getElementById("sh").value`), sheet);
     assert.equal(await ev(`document.getElementById("nestlive").open`), k === 6, "Watch it work: open for Texas only");
     await ev(`document.getElementById("nestlive").open = false`);

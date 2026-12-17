@@ -198,7 +198,8 @@ export function jobParts(job: Job): JobPart[] {
           key, source: s, found: p.copies, edit, outline: loopPieces(p.outline), holes: (p.holes || []).map(loopPieces),
           topAssigned: edit.topAssigned ?? false,
           ...(typeof m.material === "string" ? { material: { name: m.material, ...(typeof m.colour === "string" ? { colour: m.colour } : {}) } } : {}),
-          part: applyEdit({ ...p }, edit, p.id, p.copies, job.grain, edit.topAssigned),
+          // (an export part's angles already allow for the grain, or it has none: they stand unless edited)
+          part: applyEdit({ ...p }, edit, p.id, p.copies, job.grain, edit.topAssigned, true),
         });
         setKind(out[out.length - 1], p.id, false, true);
       });
@@ -272,13 +273,13 @@ export function shapeKeys(s: Source, shapes: Shape[]): string[] {
 /** With the sheet's grain: the turns that line a part's drawn width up with it. */
 export const grainAngles = (grain?: "width" | "height") => (grain === "height" ? [90, 270] : [0, 180]);
 
-function applyEdit(p: Part, e: PartEdit, name: string, copies: number, grain?: "width" | "height", forceUp = false): Part {
+function applyEdit(p: Part, e: PartEdit, name: string, copies: number, grain?: "width" | "height", forceUp = false, ownAngles = false): Part {
   p.id = e.name?.trim() || name;
   p.copies = e.removed ? 0 : e.copies ?? copies;
   if (forceUp) p.up = "fixed";
   else if (e.flip !== undefined) p.up = e.flip ? "any" : "fixed";
-  // a sheet with a grain: parts follow it unless told otherwise
-  const turn = e.turn ?? (grain ? "grain" : undefined);
+  // a sheet with a grain: drawn parts follow it unless told otherwise
+  const turn = e.turn ?? (grain && !ownAngles ? "grain" : undefined);
   if (turn === "grain") p.angles = grainAngles(grain);
   else if (turn === "none") p.angles = [0];
   else if (turn === "any") delete p.angles;
