@@ -1618,7 +1618,22 @@ async function openFromOnshape(text: string) {
   await addFiles([new File([text], "Onshape export.json", { type: "application/json" })]);
   if (parts.length) { selectPane("layout"); startRun(); }
 }
-addEventListener("hashchange", () => { const text = exportInAddress(); if (text) void openFromOnshape(text); });
+// A demo's address: #<its id> (#arm, #texas, ...; the original site's #demo, #plates160 and #6995 too) opens it, as its
+// button does; the address then goes back to the plain page.
+const DEMO_ALIASES: Record<string, string> = { demo: "arm", plates160: "plates171", "6995": "cnc" };
+function demoInAddress(): Demo | null {
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch { return null; }
+  const d = DEMOS.find((x) => x.id === (DEMO_ALIASES[h] ?? h));
+  if (d) history.replaceState(null, "", location.pathname + location.search);
+  return d ?? null;
+}
+addEventListener("hashchange", () => {
+  const text = exportInAddress();
+  if (text) { void openFromOnshape(text); return; }
+  const d = demoInAddress();
+  if (d) void loadDemo(d);
+});
 
 /** The export a job was made from, when it is only that (from Onshape: its layout can go back), parsed. */
 function onshapeExport(): ExportData | null {
@@ -1643,7 +1658,7 @@ $("nestonshape").addEventListener("click", async () => {
 // ---------------------------------------------------------------- start: the last job, or a new one; or Onshape's
 
 (async () => {
-  const fromOnshape = exportInAddress();
+  const fromOnshape = exportInAddress(), demo = fromOnshape ? null : demoInAddress();
   try {
     const jobs = await listJobs();
     if (jobs.length) job = (await loadJob(jobs[0].id)) ?? job;
@@ -1651,6 +1666,7 @@ $("nestonshape").addEventListener("click", async () => {
   load();
   void rereadPlates();
   if (fromOnshape) await openFromOnshape(fromOnshape);
+  else if (demo) await loadDemo(demo);
 })();
 
 export type { Kind };

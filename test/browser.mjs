@@ -336,6 +336,15 @@ try {
     assert.equal(await ev(`document.getElementById("nestlive").open`), k === 6, "Watch it work: open for Texas only");
     await ev(`document.getElementById("nestlive").open = false`);
   }
+  // a demo's address: #arm (and the original site's #demo) opens it, then leaves the address
+  for (const h of ["#arm", "#demo"]) {
+    await click("#jobnew");
+    await sleep(300);
+    await send("Page.navigate", { url: url + h });
+    await until(() => ev(`[document.getElementById("importing").hidden, document.getElementById("partsum").textContent].join("|")`), (v) => v === "true|19 parts, 19 copies to nest.", 30);
+    assert.equal(await ev(`document.getElementById("jobname").value`), "Arm plates (demo)");
+    assert.equal(await ev(`location.hash`), "");
+  }
   // Onshape: Nest's External tab's Link opens a job of its export, nested at once; the layout goes back to paste
   const onshape = { format: "nest-layout 4", units: "mm", settings: { sheet: { width: 400, height: 300, margin: 5 }, distance: 4, partsInHoles: false },
     parts: [{ id: "Plate, Alu, Bracket", copies: 3, w: 80, h: 50, up: "any", check: "b1", outline: [0, 0, 0, 80, 0, 0, 80, 50, 0, 0, 50, 0], holes: [[20, 25, 1, 40, 25, 1]] },
