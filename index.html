@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://stats.spunwave.com; worker-src 'self'; connect-src 'self' https://stats.spunwave.com; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://nest.spunwave.com http://localhost:*; base-uri 'none'; form-action 'none'">
+  <title>nest-bench</title>
+  <meta name="description" content="Make nesting jobs in the browser: import DXF, SVG, STEP, STL, OBJ and 3MF parts, set up the sheets, nest them and export the layout. Everything stays in your browser.">
+  <link rel="icon" href="logo/nest-bench.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=7cd883fc50d0">
+  <script type="module" src="app.js?v=7cd883fc50d0"></script>
+  <script defer src="https://stats.spunwave.com/s.js"></script>
+</head>
+
+<body>
+  <header>
+    <div class="inside">
+      <h1><img src="logo/nest-bench.svg" width="28" height="28" alt="">nest-bench</h1>
+      <span class="jobname"><label>Job <input id="jobname" type="text" spellcheck="false" autocomplete="off"></label>
+        <button id="newjob" title="Start a new job (this one is kept in Saved jobs)">New</button></span>
+      <button id="manage">Saved jobs</button>
+    </div>
+  </header>
+
+  <main data-pane="parts">
+    <nav aria-label="Workspace">
+      <button aria-controls="parts" aria-pressed="true">Parts</button>
+      <button aria-controls="sheetsec" aria-pressed="false">Sheet</button>
+      <button aria-controls="nest" aria-pressed="false">Layout</button>
+    </nav>
+    <section id="parts" aria-labelledby="partshead">
+      <h2 id="partshead">Parts</h2>
+      <div id="drop" class="drop">
+        <p>Drop DXF, SVG, STL, OBJ, 3MF, STEP or job JSON here.</p>
+        <button type="button" class="button" id="openfiles">Open files…</button>
+        <input type="file" id="files" multiple accept=".dxf,.svg,.stl,.obj,.3mf,.step,.stp,.json,.zip,image/svg+xml,application/json,application/zip" hidden>
+      </div>
+      <div class="demos small" id="demos"><span>Or try a demo:</span></div>
+      <details class="card demotips" id="demotips" open hidden><summary id="demotitle"></summary><ol id="demotiplist"></ol>
+        <button type="button" class="linkish small" id="demohide">Hide these notes</button></details>
+      <div class="card busy importing" id="importing" role="status" hidden><span class="spinner" aria-hidden="true"></span><div><p id="importtext"></p><p class="small" id="importnote"></p></div></div>
+      <p class="problem" id="importproblem" role="alert" hidden></p>
+      <div id="sources"></div>
+      <table class="partlist" id="partlist" hidden>
+        <thead>
+          <tr><th></th><th>Part</th><th>Size (× thickness), mm</th><th>Copies</th><th>Face</th><th>Turn</th><th></th></tr>
+        </thead>
+        <tbody id="partrows"></tbody>
+      </table>
+      <datalist id="matlist"></datalist><datalist id="tlist"></datalist>
+      <p class="small" id="partsum"></p>
+      <p class="problem" id="partbig" hidden></p>
+    </section>
+
+    <section id="sheetsec" aria-labelledby="sheethead">
+      <h2 id="sheethead">Sheet</h2>
+      <div class="fields">
+        <label class="wide">Job type <select id="jobtype" title="What the job is made with: its defaults fill in what the files don't say"></select></label>
+        <label>Width, mm <input id="sw" type="number" min="1" step="any"></label>
+        <label>Height, mm <input id="sh" type="number" min="1" step="any"></label>
+        <label>Margin, mm <input id="sm" type="number" min="0" step="any"></label>
+        <label>Part gap, mm <input id="sd" type="number" min="0" step="any"></label>
+        <label id="skerfl" title="The cut's width. With "Compensate for kerf" by the DXF button, outlines go half of it out and holes half of it in, so a laser's parts come out true. 0: the lines as drawn">Kerf, mm <input id="skerf" type="number" min="0" step="any" placeholder="0"></label>
+        <label>Grain <select id="sg" title="Parts then lie with their drawn width along the grain, unless a part says otherwise"><option value="">none</option><option value="width">along the width</option><option value="height">along the height</option></select></label>
+        <label>Sheets at most <input id="smax" type="number" min="1" step="1" placeholder="no limit"></label>
+        <label class="check"><input id="sholes" type="checkbox"> Parts in holes</label>
+        <label class="check" id="scommonl" title="Straight edges of two parts lined up, so one cut does both"><input id="scommon" type="checkbox"> Common-line cutting</label>
+        <p class="problem" id="kerfwide" hidden>The kerf is wider than the part gap: neighbouring cuts overlap.</p>
+        <label class="check" id="sbymatl" hidden><input id="sbymat" type="checkbox"> Each material and thickness on its own sheets</label>
+      </div>
+      <p class="defaults small"><button type="button" class="linkish" id="defsave"></button>
+        <button type="button" class="linkish" id="defuse"></button>
+        <button type="button" class="linkish" id="typeremove" hidden>Remove this type</button> <span id="defsaid" role="status"></span></p>
+      <label class="check typelib"><input id="typelib" type="checkbox"> <span>Sheet library for <span id="typelibname"></span> jobs</span></label>
+      <p class="stock" id="stock" hidden><span id="stocknote"></span> <button type="button" class="linkish" id="stockclear">Start on a new sheet instead</button></p>
+      <details id="library">
+        <summary>Sheet library <span class="small" id="librarycount"></span></summary>
+        <p class="small">Sheets saved as cut: what was used is a no-go zone, so the next job uses the rest.</p>
+        <div class="libgrid" id="libitems"></div>
+      </details>
+      <p class="stock" id="holdnote" hidden></p>
+      <details id="holdlib">
+        <summary>Workholding <span class="small" id="holdcount"></span></summary>
+        <p class="small">Clamps, screws and fixtures: no-go zones on every sheet, kept for good and for any material,
+          measured from the sheet's lower left corner. From a DXF or SVG (its closed shapes; a shape on a layer named
+          "sheet" sets the corner, else the drawing's own origin does), or typed in.</p>
+        <p class="holdadd"><label class="button">From a drawing… <input type="file" id="holdfile" accept=".dxf,.svg" hidden></label>
+          <button type="button" class="linkish" id="holdnew">New, to type in</button> <span class="small" id="holdsaid" role="status"></span></p>
+        <div class="libgrid" id="holditems"></div>
+      </details>
+    </section>
+
+    <section id="nest" aria-labelledby="nesthead2">
+      <div class="toolbar">
+        <h2 id="nesthead2">Layout</h2>
+        <span class="row">
+          <label id="sheets" hidden>View <select id="which"></select></label>
+          <button type="button" id="neststop" hidden>Stop</button>
+          <button type="button" class="button" id="nestgo">Nest</button>
+        </span>
+      </div>
+      <div class="nestscroll">
+      <figure id="blank" class="nestview"></figure>
+      <p class="problem" id="nestproblem" role="alert" hidden></p>
+      <section class="card" id="nestcard" aria-label="The layout" hidden>
+        <div class="body">
+          <details id="nestlive">
+            <summary>Watch it work</summary>
+            <p class="small livestate" id="nestlivestate" aria-live="off"></p>
+            <figure class="view nestview live" id="nestliveview"></figure>
+          </details>
+          <figure class="view nestview" id="nestview"></figure>
+          <ul class="nestmissing" id="nestmissing" hidden></ul>
+        </div>
+      </section>
+      </div>
+      <div class="nestbar" id="nestbar" hidden>
+        <div class="busy">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <p id="nesthead"></p>
+            <p class="small" id="neststate"></p>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="row ascut">
+            <label>Save <select id="cutsheet"></select> as cut</label>
+            <button type="button" class="button" id="cutsave">Save to library</button>
+            <span class="small" id="cutsaid" role="status"></span>
+          </div>
+          <div class="row">
+            <button type="button" class="button" id="nestonshape" hidden title="The layout, to paste into Layout in Nest's External tab in Onshape">Copy layout for Onshape</button>
+            <strong>Download</strong>
+            <label class="small" title="How the DXF and the STEP are cut into files (several come in one zip)">Files <select id="nestfiles"><option value="job">One per job</option><option value="group">One per group</option><option value="sheet">One per sheet</option></select></label>
+            <button type="button" class="button" id="nest3mf" hidden>3MF plates</button>
+            <button type="button" class="button" id="nestdxf">DXF</button>
+            <label class="check small" id="nestcutl" hidden title="Outlines half the kerf out and holes half the kerf in, so a laser's parts come out true. Off: the parts' own lines, for CAM that compensates itself"><input type="checkbox" id="nestcut" checked> Compensate for kerf</label>
+            <button type="button" class="button" id="neststep" hidden>STEP</button>
+            <label class="check small" id="neststockl" hidden title="Each sheet as a solid the parts are in, for CAM"><input type="checkbox" id="neststock" checked> Stock</label>
+            <button type="button" class="linkish" id="nestjson">Job JSON</button>
+            <button type="button" class="linkish" id="nestlayout">Layout JSON</button>
+            <span class="small" id="nestsaid" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <dialog id="jobs" aria-labelledby="jobshead">
+      <form method="dialog" class="toolbar"><h2 id="jobshead">Saved jobs</h2><button>Close</button></form>
+      <p class="small" id="jobsnote"></p>
+      <ul class="joblist" id="joblist"></ul>
+      <div class="row">
+        <button type="button" class="linkish" id="jobnew">New job</button>
+        <button type="button" class="linkish" id="jobbackup">Download a backup of all jobs</button>
+        <button type="button" class="linkish" id="jobrestore">Open a backup…</button>
+        <button type="button" class="linkish" id="teamsave" title="One file with the Sheet tab's setup to share with your team: job types (sheet size, margin, gap, kerf, common line, ...), the sheet library and workholding. No jobs.">Download team defaults</button>
+        <button type="button" class="linkish" id="teamopen" title="Open a team's defaults: their job types, sheet library and workholding join this browser's">Open team defaults…</button>
+        <button type="button" class="linkish" id="jobcopymain" hidden>Copy everything from nest.spunwave.com</button>
+        <input type="file" id="backupfile" accept=".zip,.json,application/zip,application/json" hidden>
+      </div>
+  </dialog>
+
+  <footer class="inside">
+    <p class="made"><a href="https://github.com/ItsJupiter21/nest-bench">nest-bench</a> is
+      <a class="spunwave" href="https://spunwave.com/"><picture><source srcset="logo/by-spunwave-dark.svg" media="(prefers-color-scheme: dark)"><img src="logo/by-spunwave-light.svg" width="165" height="18" alt="a spunwave project"></picture></a></p>
+    <p>Everything stays in your browser.</p>
+    <p class="right">Nesting by <a href="https://github.com/ItsJupiter21/nest-pack">nest-pack</a>.</p>
+    <p><a href="THIRD-PARTY.md">Licences</a> · <a href="https://spunwave.com/privacy/">Privacy</a></p>
+  </footer>
+</body>
+
+</html>
