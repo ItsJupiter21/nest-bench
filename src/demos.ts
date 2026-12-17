@@ -102,7 +102,7 @@ export const DEMOS: Demo[] = [
     id: "plates171", title: "171 robot plates", job: "171 robot plates (demo)", files: ["robot-plates.json"],
     type: router1000,
     tips: [
-      "171 plates from FRC teams' public CAD, in six thicknesses: each thickness is a group, nested on sheets of its own.",
+      "171 plates from FRC teams' public CAD. Each material and thickness is a group, nested on sheets of its own (10 here).",
       "The first sheet is already partly cut: the export's no-go zone.",
       "Press Nest: a big job, it takes a while. Watch it work shows each pass.",
     ],
@@ -111,7 +111,7 @@ export const DEMOS: Demo[] = [
     id: "laserbed", title: "Laser bed: 342 parts", job: "Laser bed (demo)", files: ["laser-bed.json"],
     type: laserBed,
     tips: [
-      "The same 171 plates, two of each, on a 3 × 1.5 m laser bed, 2 mm apart.",
+      "The same 171 plates, two of each, all cut from 6.35 mm aluminium here: one group, on a 3 × 1.5 m laser bed, 2 mm apart.",
       "Press Nest: the biggest demo, it takes a while. Watch it work shows each pass.",
     ],
   },
