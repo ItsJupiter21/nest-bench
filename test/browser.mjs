@@ -319,17 +319,18 @@ try {
   await click("#demohide");
   assert.equal(await ev(`document.getElementById("demotips").hidden`), true);
   // the original site's demos: Nest exports, their sheets from the file
-  for (const [k, sum, type, sheet] of [
-    [3, "19 parts, 19 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600"],
-    [4, "171 parts, 171 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600"],
-    [5, "171 parts, 342 copies to nest.", "Laser 3 × 1.5 m (demo)", "3000×1500"],
-    [6, "1 part, 272 copies to nest.", "Laser 3 × 1.5 m (demo)", "1245.952×1185.68"],
+  for (const [k, sum, type, sheet, groups] of [
+    [3, "19 parts, 19 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600", 1],
+    [4, "171 parts, 171 copies to nest.", "CNC router 1000 × 600 mm (demo)", "1000×600", 10],
+    [5, "171 parts, 342 copies to nest.", "Laser 3 × 1.5 m (demo)", "3000×1500", 1],
+    [6, "1 part, 272 copies to nest.", "Laser 3 × 1.5 m (demo)", "1245.952×1185.68", 1],
   ]) {
     await click("#jobnew");
     await sleep(300);
     const d = await demo(k);
     log(`demo ${k}: ${d.sum} ${d.type}, ${d.groups} groups`);
     assert.deepEqual([d.sum, d.type], [sum, type]);
+    assert.equal(d.groups, groups);
     assert.equal(await ev(`document.getElementById("sw").value + "×" + document.getElementById("sh").value`), sheet);
     assert.equal(await ev(`document.getElementById("nestlive").open`), k === 6, "Watch it work: open for Texas only");
     await ev(`document.getElementById("nestlive").open = false`);
