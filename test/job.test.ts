@@ -52,6 +52,24 @@ test("the sheet's grain turns parts with it: along the width 0 and 180, along th
   assert.equal(jobParts(job)[0].part.angles, undefined);
 });
 
+test("an export's parts keep their own angles, whatever its grain says (Nest always writes one); an edit still turns them", () => {
+  const job = newJob();
+  const text = JSON.stringify({
+    format: "nest-layout 4", units: "mm", settings: { sheet: { width: 500, height: 300, margin: 10 }, distance: 5, grain: "width" },
+    parts: [{ id: "Free", copies: 1, w: 20, h: 10, up: "any", check: "a", outline: [0, 0, 0, 20, 0, 0, 20, 10, 0, 0, 10, 0] },
+      { id: "Grain", copies: 1, w: 20, h: 10, up: "any", check: "b", angles: [0, 180], outline: [0, 0, 0, 20, 0, 0, 20, 10, 0, 0, 10, 0] }],
+  });
+  settingsFrom(job, text);
+  job.sources.push(sourceFrom("job.json", text));
+  assert.equal(job.grain, "width");
+  let parts = jobParts(job);
+  assert.equal(parts.find((p) => p.part.id === "Free")!.part.angles, undefined);
+  assert.deepEqual(parts.find((p) => p.part.id === "Grain")!.part.angles, [0, 180]);
+  job.edits[parts.find((p) => p.part.id === "Free")!.key] = { turn: "grain" };
+  parts = jobParts(job);
+  assert.deepEqual(parts.find((p) => p.part.id === "Free")!.part.angles, [0, 180]);
+});
+
 test("a nest-layout export opened into a job brings its sheet and its no-go zones", () => {
   const text = JSON.stringify({
     format: "nest-layout 4", units: "mm",
